@@ -425,6 +425,13 @@ components:
           enum: [normal, custom]
           default: normal
           description: Pairing code mode used when method=code
+        theme:
+          type: string
+          enum: [madara, naruto, akatsuki, sharingan, itachi]
+          description: >
+            Bot theme to activate automatically once this session connects.
+            Optional — if omitted, the bot falls back to its normal in-chat
+            theme prompt after pairing.
       required:
         - phoneNumber
         - method
