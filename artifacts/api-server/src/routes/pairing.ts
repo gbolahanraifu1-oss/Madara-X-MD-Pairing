@@ -169,9 +169,18 @@ router.post("/pairing/request", async (req: any, res: any): Promise<void> => {
     return;
   }
 
-  const { phoneNumber, method, pairingMode = "custom" } = req.body;
+  const { phoneNumber, method, pairingMode = "custom", theme } = req.body;
   const mode = String(pairingMode || "custom").toLowerCase();
   const phone = String(phoneNumber || "").replace(/[^0-9]/g, "");
+
+  const VALID_THEMES = ["madara", "naruto", "akatsuki", "sharingan", "itachi"];
+  const selectedTheme = theme ? String(theme).toLowerCase().trim() : "";
+  if (selectedTheme && !VALID_THEMES.includes(selectedTheme)) {
+    res.status(400).json({
+      error: "Invalid theme. Choose one of: " + VALID_THEMES.join(", "),
+    });
+    return;
+  }
 
   if (!phone || !method) {
     res.status(400).json({ error: "Phone number and method are required" });
@@ -200,7 +209,8 @@ router.post("/pairing/request", async (req: any, res: any): Promise<void> => {
   let botPair: any;
   try {
     botPair = await botRequest(
-      "/pair?phone=" + encodeURIComponent(phone) + "&mode=" + encodeURIComponent(mode),
+      "/pair?phone=" + encodeURIComponent(phone) + "&mode=" + encodeURIComponent(mode) +
+        (selectedTheme ? "&theme=" + encodeURIComponent(selectedTheme) : ""),
     );
   } catch (error) {
     const message =
@@ -242,6 +252,14 @@ router.post("/pairing/request", async (req: any, res: any): Promise<void> => {
     "info",
     "[ᴍᴀᴅᴀʀᴀ x-ᴍᴅ] " + mode + " pairing code requested from VPS for " + phone,
   );
+  if (selectedTheme) {
+    await addConsoleLog(
+      user.id,
+      sessionId,
+      "info",
+      "[ᴍᴀᴅᴀʀᴀ x-ᴍᴅ] Theme preselected: " + selectedTheme,
+    );
+  }
   await addConsoleLog(
     user.id,
     sessionId,
