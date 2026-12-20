@@ -35,8 +35,19 @@ import {
   Zap,
   Copy,
   Check,
+  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const THEME_OPTIONS = [
+  { value: "madara", label: "Madara", blurb: "Classic default look" },
+  { value: "naruto", label: "Naruto", blurb: "Warm orange accents" },
+  { value: "akatsuki", label: "Akatsuki", blurb: "Red cloud, dark tone" },
+  { value: "sharingan", label: "Sharingan", blurb: "Crimson eye motif" },
+  { value: "itachi", label: "Itachi", blurb: "Minimal black & crimson" },
+] as const;
+
+type ThemeValue = (typeof THEME_OPTIONS)[number]["value"];
 
 const pairingSchema = z.object({
   phoneNumber: z
@@ -44,6 +55,7 @@ const pairingSchema = z.object({
     .min(10, "Valid phone number required with country code"),
   method: z.literal("code"),
   pairingMode: z.literal("custom"),
+  theme: z.enum(["madara", "naruto", "akatsuki", "sharingan", "itachi"]),
 });
 
 type PairingFormValues = z.infer<typeof pairingSchema>;
@@ -122,8 +134,11 @@ export function Dashboard() {
       phoneNumber: "",
       method: "code",
       pairingMode: "custom",
+      theme: "madara",
     },
   });
+
+  const selectedTheme = form.watch("theme");
 
   useEffect(() => {
     if (status?.connected && status?.uptimeSeconds != null) {
@@ -151,6 +166,7 @@ export function Dashboard() {
           phoneNumber: data.phoneNumber,
           method: data.method,
           pairingMode: "custom",
+          theme: data.theme,
         },
       },
       {
@@ -363,6 +379,61 @@ export function Dashboard() {
                               className="pl-10 font-mono bg-background/80"
                               {...field}
                             />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="theme"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel className="font-mono text-xs uppercase tracking-wider flex items-center gap-1.5">
+                          <Sparkles className="h-3.5 w-3.5 text-primary" />
+                          Bot Theme
+                        </FormLabel>
+                        <p className="text-xs text-muted-foreground font-mono -mt-1 mb-1">
+                          Pick a theme now — it activates automatically once
+                          pairing succeeds, no in-chat setup needed.
+                        </p>
+                        <FormControl>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            {THEME_OPTIONS.map((opt) => {
+                              const active = selectedTheme === opt.value;
+                              return (
+                                <button
+                                  key={opt.value}
+                                  type="button"
+                                  onClick={() =>
+                                    form.setValue("theme", opt.value as ThemeValue, {
+                                      shouldValidate: true,
+                                      shouldDirty: true,
+                                    })
+                                  }
+                                  className={
+                                    "text-left rounded-lg border px-3 py-2 transition-colors font-mono " +
+                                    (active
+                                      ? "border-primary bg-primary/10 shadow-[0_0_12px_hsl(var(--primary)/0.3)]"
+                                      : "border-border/50 bg-background/60 hover:border-primary/40")
+                                  }
+                                >
+                                  <span
+                                    className={
+                                      "block text-xs font-bold uppercase tracking-wide " +
+                                      (active ? "text-primary" : "text-foreground")
+                                    }
+                                  >
+                                    {opt.label}
+                                  </span>
+                                  <span className="block text-[10px] text-muted-foreground mt-0.5 truncate">
+                                    {opt.blurb}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </FormControl>
                         <FormMessage />
