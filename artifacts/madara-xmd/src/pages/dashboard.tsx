@@ -96,6 +96,7 @@ export function Dashboard() {
   } | null>(null);
   const [uptime, setUptime] = useState<number>(0);
   const [copied, setCopied] = useState(false);
+  const [pairingError, setPairingError] = useState<string | null>(null);
 
   const [vpsOnline, setVpsOnline] = useState<boolean | null>(null);
   const [vpsError, setVpsError] = useState<string | null>(null);
@@ -160,6 +161,7 @@ export function Dashboard() {
 
   const onSubmit = (data: PairingFormValues) => {
     setActiveRequest(null);
+    setPairingError(null);
     requestPairing.mutate(
       {
         data: {
@@ -174,6 +176,13 @@ export function Dashboard() {
           if (data.method === "code" && res.pairingCode) {
             setActiveRequest({ type: "code", data: res.pairingCode });
           }
+        },
+        onError: (err: any) => {
+          const message =
+            err?.data?.error ||
+            err?.message ||
+            "Could not request a pairing code. Try again.";
+          setPairingError(message);
         },
       },
     );
@@ -449,6 +458,17 @@ export function Dashboard() {
                       Uses the bot&apos;s configured pairing code automatically.
                     </p>
                   </div>
+
+                  {pairingError && (
+                    <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4">
+                      <p className="font-mono text-sm font-bold tracking-widest uppercase text-red-400">
+                        Pairing Failed
+                      </p>
+                      <p className="mt-1 text-xs text-red-300/90 break-words">
+                        {pairingError}
+                      </p>
+                    </div>
+                  )}
 
                   <Button
                     type="submit"
