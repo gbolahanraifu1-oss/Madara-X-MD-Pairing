@@ -64,6 +64,20 @@ export const PairingRequestMethod = {
   code: 'code',
 } as const;
 
+/**
+ * Bot theme to activate automatically once this session connects. Optional — if omitted, the bot falls back to its normal in-chat theme prompt after pairing.
+ */
+export type PairingRequestTheme = typeof PairingRequestTheme[keyof typeof PairingRequestTheme];
+
+
+export const PairingRequestTheme = {
+  madara: 'madara',
+  naruto: 'naruto',
+  akatsuki: 'akatsuki',
+  sharingan: 'sharingan',
+  itachi: 'itachi',
+} as const;
+
 export interface PairingRequest {
   /** Phone number to pair with (with country code) */
   phoneNumber: string;
@@ -71,6 +85,8 @@ export interface PairingRequest {
   method: PairingRequestMethod;
   /** Pairing code mode; defaults to normal when omitted */
   pairingMode?: 'normal' | 'custom';
+  /** Bot theme to activate automatically once this session connects. Optional — if omitted, the bot falls back to its normal in-chat theme prompt after pairing. */
+  theme?: PairingRequestTheme;
 }
 
 export interface PairingResponse {
